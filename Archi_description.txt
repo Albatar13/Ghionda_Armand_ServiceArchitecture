@@ -1,0 +1,19 @@
+L'objectif de ce TP était de transformer une architecture monolithique en architecture Microservices.
+
+Pour cela j'ai commencé par faire un découpage fonctionnel. Il y a 3 microservices métier dont un orchestrateur :
+
+- customer-service : ce service s'occupe de la gestion de clients. Il permet de créer des clients, de les modifier, de les supprimer et de les afficher.
+
+- inventory-service : basé sur 3 classes JAVA ( Item / Reservation / StockCheck ) ce service s'occupe de la gestion du stock. Il permet d'ajouter, de modifier et de supprimer des articles, de vérifier la disponibilité d'un produit et de réapprovisionner. Il garde aussi une réservation pour chaque commande : si le stock est suffisant, la réservation est confirmée, sinon la commande est mise en attente d'approvisionnement. Quand le stock est réapprovisionné, les commandes en attente sont honorées automatiquement.
+
+- order-service : ce microservice joue le rôle d'orchestrateur. Il est chargé de créer les commandes en faisant le lien entre client-service et inventory-service. À chaque création, il vérifie que le client existe, puis demande à inventory-service de réserver le stock. Le statut de la commande (confirmée ou en attente de stock) dépend de la réponse.
+
+Chacun de ces microservices possède ses propres classes et sa propre base de données, afin d'assurer son indépendance et son autonomie.  Ici, la base de données est simulée par une HashMap en mémoire, qui joue le rôle d'une vraie BDD.
+
+J'ai ensuite ajouté 2 server essentiels :
+
+Discovery-server : Il sert d'annuaire dynamique :chaque microservice s'y enregistre au démarrage avec son nom. Les services peuvent ensuite s'appeler par leur nom et non par une adresse en dur.
+
+ConfigServer : Lié à un dépôt GitHub public. Il centralise les fichiers .properties de l'ensemble des services : on peut donc modifier un paramètre sans recompiler ni redéployer le service.
+
+Cette architecture microservices est fonctionnelle. Avec Postman, on peut manipuler les clients, le stock et les commandes.
